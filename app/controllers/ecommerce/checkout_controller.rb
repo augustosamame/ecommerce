@@ -113,7 +113,27 @@ module Ecommerce
         render json: { success: false, errors: errors }, status: :unprocessable_entity and return
       end
 
+      # Guest asked for a factura: validate its RUC data BEFORE signing in,
+      # so a bad RUC leaves the visitor a guest and the page can say so.
+      factura = %w[factura_vat factura_razon_social factura_address factura_city]
+                  .to_h { |k| [k, params[k].to_s.strip] }
+      if factura.values.any?(&:present?)
+        unless factura.values.all?(&:present?) && factura["factura_vat"].match?(/\A\d{11}\z/)
+          render json: { success: false, errors: [t('ecommerce.globalcanasta.checkout.show.you_must_enter_factura_info', default: 'Complete los datos de factura (RUC de 11 dígitos)')] },
+                 status: :unprocessable_entity and return
+        end
+      end
+
       sign_in(user)
+
+      # Saved where a signed-in checkout keeps it (the order's factura is
+      # built from the user's DataBizInvoice).
+      if factura.values.any?(&:present?)
+        Ecommerce::DataBizInvoice.find_or_create_by(user_id: user.id).update(
+          vat: factura["factura_vat"], razon_social: factura["factura_razon_social"],
+          address: factura["factura_address"], city: factura["factura_city"]
+        )
+      end
 
       # Transfer the anonymous session cart to the now-signed-in user (fills the
       # long-standing TODO in application_controller#set_cart).

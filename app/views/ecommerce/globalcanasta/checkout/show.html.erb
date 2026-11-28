@@ -145,10 +145,10 @@
           </div>
         <% end %>
 
-        <%# Factura (electronic invoice) is a session/account feature: a guest has %>
-        <%# no saved factura record and no signed-in context to enter one, so the %>
-        <%# whole block is hidden for guests (they receive a boleta). %>
-        <% unless @guest_checkout %>
+        <%# Factura (electronic invoice). Signed-in users save the RUC data to %>
+        <%# their account right away; guests enter it the same way, it is kept %>
+        <%# in the page and saved by guest_register onto the account checkout %>
+        <%# creates/signs into, before the order is placed. %>
           <div class="pay-in-soles gc-card gc-card__body gc-checkout__block checkout-p-text-mobile">
             <div class="checkout-receipt-div">
               <label class="checkout-receipt-div-inner gc-check" for="factura-checkbox">
@@ -166,7 +166,6 @@
               </div>
             </div>
           </div>
-        <% end %>
 
         <form id="radio_form" class="gc-checkout__payment">
           <div class="payment gc-card gc-card__body">
@@ -357,6 +356,21 @@ $( document ).ready(function() {
       return;
     }
 
+    // Guest: nothing to save to yet (no account until guest_register runs
+    // at payment time). Keep the data in the page; guest_register saves it.
+    if (is_guest_checkout) {
+      guest_factura = { vat: vat, razon_social: razon_social, address: address, city: city };
+      $('#factura-vat-display').text(vat);
+      $('#factura-razon-social-display').text(razon_social);
+      $('#factura-address-display').text(address);
+      $('#factura-city-display').text(city);
+      $('#factura-info-saved').show();
+      $('#factura-setup-button').hide();
+      info_factura_blank = false;
+      closeFacturaModal();
+      return;
+    }
+
     $('#factura-modal-save').prop('disabled', true);
     $.ajax({
       url: '<%= Ecommerce::Engine.routes.url_helpers.save_factura_info_path %>',
@@ -424,6 +438,8 @@ $( document ).ready(function() {
   // we create+sign-in a guest user (guest_register) and these client_* values
   // are filled from the server response so the Culqi popup gets real data.
   var is_guest_checkout = <%= @guest_checkout ? 'true' : 'false' %>;
+  // Guest's factura data (from the factura modal), sent with guest_register.
+  var guest_factura = null;
   var client_first_name = '<%= j(@current_user_first_name.to_s) %>';
   var client_last_name = '<%= j(@current_user_last_name.to_s) %>';
   var client_email = '<%= j(@current_user_email.to_s) %>';
@@ -601,6 +617,12 @@ $( document ).ready(function() {
           longitude: $('#address_longitude').val(),
           raw_address: $('#address_raw_address').val()
         };
+        if (guest_factura && $('#factura-checkbox').is(':checked')) {
+          data.factura_vat = guest_factura.vat;
+          data.factura_razon_social = guest_factura.razon_social;
+          data.factura_address = guest_factura.address;
+          data.factura_city = guest_factura.city;
+        }
       } else {
         url = "<%= Ecommerce::Engine.routes.url_helpers.addresses_path %>";
         data = {
