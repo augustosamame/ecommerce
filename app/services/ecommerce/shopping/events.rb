@@ -1,0 +1,65 @@
+module Ecommerce
+  module Shopping
+    # Events for the CRM's WhatsApp shopper, delivered by ShoppingEventWorker
+    # as a signed POST (X-Shopping-Signature: hex HMAC-SHA256 of the body with
+    # SHOPPING_WEBHOOK_SECRET) to the shopping_crm_webhook_url Control.
+    #
+    # Only WhatsApp orders / pay links produce events. Types:
+    #   order.paid, invoice.ready, order.shipped, order.delivered,
+    #   payment.cip_created, pay_link.expired, pay_link.changed, pay_link.voided
+    module Events
+      module_function
+
+      def enabled?
+        Ecommerce::Control.get_control_value("shopping_crm_webhook_url").present? && ENV["SHOPPING_WEBHOOK_SECRET"].present?
+      end
+
+      def emit(type, pay_link: nil, order: nil, data: {})
+        return unless enabled?
+        pay_link ||= order && Ecommerce::PayLink.where(order_id: order.id).order(:id).last
+        return unless pay_link || order&.whatsapp?
+        payload = build(type, pay_link: pay_link, order: order, data: data)
+        ShoppingEventWorker.perform_async(payload.to_json)
+      rescue StandardError => e
+        Rails.logger.error("[Shopping] event #{type} not queued: #{e.class}: #{e.message}")
+      end
+
+      def build(type, pay_link:, order:, data:)
+        pay_link ||= order && Ecommerce::PayLink.where(order_id: order.id).order(:id).last
+        order ||= pay_link&.order
+        phone = pay_link&.cart&.device_id.to_s.delete_prefix("wa:").presence
+        {
+          event_id: SecureRandom.uuid,
+          type: type,
+          occurred_at: Time.current.iso8601,
+          crm_ref: pay_link&.crm_ref,
+          customer: { phone: phone, user_id: order&.user_id || pay_link&.user_id },
+          pay_link: pay_link && { id: pay_link.id, status: pay_link.status, expires_at: pay_link.expires_at&.iso8601 },
+          order: order && order_payload(order),
+          data: data
+        }
+      end
+
+      def order_payload(order)
+        rate = order.exchange_rate.presence&.to_f || Ecommerce::Shopping::Amounts.exchange_rate
+        {
+          id: order.id,
+          number: order.id.to_s,
+          stage: order.stage,
+          payment_status: order.payment_status,
+          total: Ecommerce::Shopping::Amounts.amount(order.amount_cents.to_i / 100.0, rate),
+          efact_type: order.efact_type,
+          invoice_number: order.efact_number,
+          invoice_url: order.efact_invoice_url,
+          delivery_date: order.try(:delivery_date)&.iso8601,
+          delivery_window: order.try(:delivery_window),
+          delivery_window_label: Ecommerce::Shopping::DeliveryOptions.window_label(order.try(:delivery_window))
+        }
+      end
+
+      def sign(body, secret = ENV["SHOPPING_WEBHOOK_SECRET"])
+        OpenSSL::HMAC.hexdigest("SHA256", secret.to_s, body.to_s)
+      end
+    end
+  end
+end

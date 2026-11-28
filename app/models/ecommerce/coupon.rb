@@ -66,6 +66,7 @@ module Ecommerce
       case platform.to_s
       when 'web' then web_enabled
       when 'app' then app_enabled
+      when 'whatsapp' then whatsapp_enabled
       else true
       end
     end
@@ -95,6 +96,9 @@ module Ecommerce
       end
 
       unless enabled_for_platform?(platform)
+        if platform.to_s == 'whatsapp'
+          return [false, I18n.t('controllers.orders.calculate_coupon.not_valid_for_whatsapp', default: I18n.locale.to_s.start_with?('en') ? 'This coupon is not valid on WhatsApp' : 'Este cupón no es válido en WhatsApp')]
+        end
         key = platform.to_s == 'web' ? 'not_valid_for_web' : 'not_valid_for_app'
         return [false, I18n.t("controllers.orders.calculate_coupon.#{key}")]
       end
@@ -139,10 +143,11 @@ module Ecommerce
       platform_clauses = []
       platform_clauses << "web_enabled = TRUE" if self.web_enabled
       platform_clauses << "app_enabled = TRUE" if self.app_enabled
+      platform_clauses << "whatsapp_enabled = TRUE" if self.whatsapp_enabled
       return if platform_clauses.empty?
 
       if scope.where(platform_clauses.join(' OR ')).exists?
-        errors.add(:always_on_active, 'There is already an active Always On coupon for the same platform (web or app).')
+        errors.add(:always_on_active, 'There is already an active Always On coupon for the same platform (web, app or WhatsApp).')
       end
     end
 
@@ -158,6 +163,7 @@ module Ecommerce
       if self.first_app_purchase_active
         self.web_enabled = false
         self.app_enabled = true
+        self.whatsapp_enabled = false
       end
     end
 
@@ -180,6 +186,7 @@ module Ecommerce
       case platform.to_s
       when 'web' then scope.where(web_enabled: true).first
       when 'app' then scope.where(app_enabled: true).first
+      when 'whatsapp' then scope.where(whatsapp_enabled: true).first
       end
     end
 

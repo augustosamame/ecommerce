@@ -31,6 +31,7 @@
     <div class="well">
       <%= f.input :web_enabled, label: t('.web_enabled'), as: :boolean %>
       <%= f.input :app_enabled, label: t('.app_enabled'), as: :boolean %>
+      <%= f.input :whatsapp_enabled, label: t('.whatsapp_enabled', default: 'WhatsApp enabled'), as: :boolean %>
     </div>
     <div class="well">
       <%= f.input :always_on_active, label: 'Always On Coupon' %>
