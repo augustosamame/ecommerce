@@ -21,6 +21,9 @@
     <%= f.input :discount_group_id, as: :select, collection: Ecommerce::DiscountGroup.order(:name), label_method: :name, value_method: :id, include_blank: "None", label: "Discount Group" %>
     <%= f.input :costo_cents, label: 'Costo (céntimos PEN sin IGV — S/ 12.50 se ingresa 1250)', required: false %>
     <%= f.input :weight, label: t('.item_weight') %>
+    <%= f.input :expiration_date, as: :string, required: false, label: 'Fecha de vencimiento (opcional)',
+          input_html: { type: 'date', value: f.object.expiration_date&.iso8601 },
+          hint: 'Si vence en 90 días o menos, aparece cada día en el reporte de Slack hasta que se cambie esta fecha.' %>
     <h4>Taxes</h4>
     <div class="well">
 

@@ -58,6 +58,10 @@
         <video src="" controls class="gc-pdp__main-video" id="product-gallery-main-video" style="display:none;"></video>
         <% if pct %><span class="gc-badge gc-badge--discount gc-pdp__main-badge">−<%= pct %>%</span><% end %>
       </div>
+      <div class="gc-lightbox" id="product-lightbox" role="dialog" aria-modal="true" aria-label="<%= @product.name %>">
+        <button type="button" class="gc-lightbox__close" aria-label="<%= t('.close', default: 'Close') %>">&times;</button>
+        <img class="gc-lightbox__img" src="" alt="<%= @product.name %>">
+      </div>
       <% if gallery.size > 1 %>
         <div class="gc-pdp__thumbs" role="list">
           <% gallery.each_with_index do |item, idx| %>
@@ -228,6 +232,32 @@
         }
       });
     });
+
+    // Main image → full-screen viewer with the full-size file. Backdrop,
+    // × or Esc closes; clicks on the image itself don't, so right-click
+    // (save / copy image) behaves like any normal image.
+    var lightbox = document.getElementById('product-lightbox');
+    if (mainImg && lightbox) {
+      // Out of the sticky gallery (its own stacking context) so the
+      // viewer sits above the site header.
+      document.body.appendChild(lightbox);
+      var lbImg = lightbox.querySelector('.gc-lightbox__img');
+      function closeLightbox() {
+        lightbox.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+      mainImg.addEventListener('click', function () {
+        lbImg.src = mainImg.currentSrc || mainImg.src;
+        lightbox.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      });
+      lightbox.addEventListener('click', function (e) {
+        if (e.target !== lbImg) closeLightbox();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+      });
+    }
 
     // Sticky bar submits the main form (jQuery UJS handles remote: true)
     var sticky = document.querySelector('[data-gc-submit]');

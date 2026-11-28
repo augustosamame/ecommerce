@@ -61,6 +61,9 @@
   <dt><%= t('.weight') %>:</dt>
   <dd><%= @backoffice_product.weight %></dd>
 
+  <dt>Fecha de vencimiento:</dt>
+  <dd><%= @backoffice_product.expiration_date&.strftime("%d/%m/%Y") || "—" %></dd>
+
   <dt>Show Callout:</dt>
   <dd><%= @backoffice_product.show_callout %></dd>
 

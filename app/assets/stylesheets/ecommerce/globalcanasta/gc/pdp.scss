@@ -17,7 +17,22 @@
   align-items: center;
   justify-content: center;
 }
-.gc-pdp__main-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.gc-pdp__main-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; cursor: zoom-in; }
+
+/* Full-screen image viewer (click the main image). A plain <img>, so the
+   browser's right-click menu (save / copy / open image) works as usual. */
+.gc-lightbox {
+  position: fixed; inset: 0; z-index: 10000;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .9);
+  cursor: zoom-out;
+}
+.gc-lightbox.is-open { display: flex; }
+.gc-lightbox__img { max-width: 96vw; max-height: 96vh; width: auto; height: auto; object-fit: contain; cursor: default; }
+.gc-lightbox__close {
+  position: absolute; top: 12px; right: 16px;
+  background: none; border: 0; color: #fff; font-size: 40px; line-height: 1; cursor: pointer; padding: 4px 10px;
+}
 .gc-pdp__main-video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .gc-pdp__main-badge { position: absolute; top: 14px; left: 14px; }
 .gc-pdp__thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
