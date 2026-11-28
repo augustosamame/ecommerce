@@ -68,6 +68,7 @@ module Ecommerce
     validates_presence_of :category_list
     validates :name, presence: true, length: { maximum: 165 }
     validate :no_duplicate_combo_components
+    validate :expiration_date_format
 
     after_save :notify_stock_alert_users
     after_save :reset_component_combo_if_no_components
@@ -193,6 +194,33 @@ module Ecommerce
       end
       return tcl
 
+    end
+
+
+    # Backoffice enters the expiration date as dd/mm/yyyy. Parsed explicitly
+    # day-first (never month-first); an unparseable value is kept raw so the
+    # validation below can reject it instead of silently saving blank.
+    def expiration_date=(value)
+      if value.is_a?(String) && (m = value.strip.match(%r{\A(\d{1,2})/(\d{1,2})/(\d{4})\z}))
+        @invalid_expiration_date = nil
+        date = Date.new(m[3].to_i, m[2].to_i, m[1].to_i) rescue nil
+        @invalid_expiration_date = value.strip if date.nil?
+        super(date)
+      else
+        @invalid_expiration_date = nil
+        super(value)
+        @invalid_expiration_date = value.strip if value.is_a?(String) && value.strip.present? && expiration_date.nil?
+      end
+    end
+
+    # Value for the dd/mm/yyyy form field (keeps a rejected entry on re-render).
+    def expiration_date_input
+      @invalid_expiration_date || expiration_date&.strftime("%d/%m/%Y")
+    end
+
+    def expiration_date_format
+      return unless @invalid_expiration_date
+      errors.add(:expiration_date, "no es una fecha válida (use dd/mm/aaaa): #{@invalid_expiration_date}")
     end
 
     private

@@ -22,7 +22,9 @@
     <%= f.input :costo_cents, label: 'Costo (céntimos PEN sin IGV — S/ 12.50 se ingresa 1250)', required: false %>
     <%= f.input :weight, label: t('.item_weight') %>
     <%= f.input :expiration_date, as: :string, required: false, label: 'Fecha de vencimiento (opcional)',
-          input_html: { type: 'date', value: f.object.expiration_date&.iso8601 },
+          input_html: { value: f.object.expiration_date_input,
+                        placeholder: 'dd/mm/aaaa', maxlength: 10, autocomplete: 'off',
+                        pattern: '\\d{1,2}/\\d{1,2}/\\d{4}', title: 'Formato dd/mm/aaaa, p. ej. 15/01/2027' },
           hint: 'Si vence en 90 días o menos, aparece cada día en el reporte de Slack hasta que se cambie esta fecha.' %>
     <h4>Taxes</h4>
     <div class="well">
