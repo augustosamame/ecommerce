@@ -6,7 +6,8 @@ module Ecommerce
     #
     # Only WhatsApp orders / pay links produce events. Types:
     #   order.paid, invoice.ready, order.shipped, order.delivered,
-    #   payment.cip_created, pay_link.expired, pay_link.changed, pay_link.voided
+    #   payment.cip_created, pay_link.expired, pay_link.changed, pay_link.voided,
+    #   restock.due (sent to opted-in customers, see RestockNotifier)
     module Events
       module_function
 
@@ -24,6 +25,23 @@ module Ecommerce
         Rails.logger.error("[Shopping] event #{type} not queued: #{e.class}: #{e.message}")
       end
 
+      # Restock reminders aren't tied to a pay link: the CRM finds the chat by
+      # the customer's number.
+      def emit_restock(contact:, user:, reminders:)
+        payload = {
+          event_id: SecureRandom.uuid,
+          type: "restock.due",
+          occurred_at: Time.current.iso8601,
+          crm_ref: nil,
+          customer: { phone: contact.phone, user_id: user.id, first_name: user.first_name },
+          data: {
+            reminder_ids: reminders.map(&:id),
+            items: reminders.map { |r| { product_id: r.product_id, name: r.product.name, quantity: r.quantity } }
+          }
+        }
+        ShoppingEventWorker.perform_async(payload.to_json)
+      end
+
       def build(type, pay_link:, order:, data:)
         pay_link ||= order && Ecommerce::PayLink.where(order_id: order.id).order(:id).last
         order ||= pay_link&.order
@@ -33,11 +51,17 @@ module Ecommerce
           type: type,
           occurred_at: Time.current.iso8601,
           crm_ref: pay_link&.crm_ref,
-          customer: { phone: phone, user_id: order&.user_id || pay_link&.user_id },
+          customer: customer_payload(phone, order&.user_id || pay_link&.user_id),
           pay_link: pay_link && { id: pay_link.id, status: pay_link.status, expires_at: pay_link.expires_at&.iso8601 },
           order: order && order_payload(order),
           data: data
         }
+      end
+
+      # restock_opt_in: nil until the customer answers the shopper's question.
+      def customer_payload(phone, user_id)
+        contact = user_id && Ecommerce::WhatsappContact.find_by(user_id: user_id)
+        { phone: phone, user_id: user_id, restock_opt_in: contact&.restock_opt_in }
       end
 
       def order_payload(order)
@@ -53,7 +77,8 @@ module Ecommerce
           invoice_url: order.efact_invoice_url,
           delivery_date: order.try(:delivery_date)&.iso8601,
           delivery_window: order.try(:delivery_window),
-          delivery_window_label: Ecommerce::Shopping::DeliveryOptions.window_label(order.try(:delivery_window))
+          delivery_window_label: Ecommerce::Shopping::DeliveryOptions.window_label(order.try(:delivery_window)),
+          restockable: order.order_items.where(status: "active").joins(:product).where("ecommerce_products.days_to_restock > 0").exists?
         }
       end
 
