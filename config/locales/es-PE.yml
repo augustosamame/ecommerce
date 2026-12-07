@@ -88,8 +88,8 @@ es-PE:
       payment_stage_unpaid: "Aún No Pagado"
       payment_stage_refunded: "Pago Devuelto"
       payment_stage_void: "Pago Anulado"
-      today_afternoon: "hoy en la tarde (martes a viernes)"
-      tomorrow_afternoon: "el siguiente día útil (martes a viernes)"
+      today_afternoon: "hoy en la tarde (lunes a viernes)"
+      tomorrow_afternoon: "el siguiente día útil (lunes a viernes)"
   ecommerce:
     user_mailer:
       send_campaign_email:
@@ -457,9 +457,9 @@ es-PE:
         shipping_policy:
           shipping_policy: "Política de Envíos"
           shipping_rates: "Tarifas de Envíos"
-          shipping_rates_p_html: "Costo de envío: $4 </br>Costo de $1.5 por pedidos sobre $30"
+          shipping_rates_p_html: "Costo de envío: $4 </br>Costo de $1 por pedidos sobre $30"
           shipping_times: "Tiempos de Envíos"
-          shipping_times_p_html: "Los pedidos serán entregados al siguiente día útil (martes a viernes)"
+          shipping_times_p_html: "Los pedidos serán entregados al siguiente día útil (lunes a viernes)"
     globalcanasta:
       product:
         stock_alert:
@@ -915,9 +915,9 @@ es-PE:
         shipping_policy:
           shipping_policy: "Política de Envíos"
           shipping_rates: "Tarifas de Envíos"
-          shipping_rates_p_html: "Costo de envío: $4 </br>Costo de $1.5 por pedidos sobre $30"
+          shipping_rates_p_html: "Costo de envío: $4 </br>Costo de $1 por pedidos sobre $30"
           shipping_times: "Tiempos de Envíos"
-          shipping_times_p_html: "Los pedidos serán entregados al siguiente día útil (martes a viernes)"
+          shipping_times_p_html: "Los pedidos serán entregados al siguiente día útil (lunes a viernes)"
       addresses:
         index:
           title: "Mis direcciones"
