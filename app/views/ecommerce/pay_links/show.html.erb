@@ -1,0 +1,230 @@
+<%
+  en = @en
+  tr = ->(es, en_text) { en ? en_text : es }
+  site = Ecommerce.site_name.presence || "ExpatShop"
+  wa_url = @link&.whatsapp_url
+  q = @quote || {}
+%><!doctype html>
+<html lang="<%= en ? 'en' : 'es' %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <%= csrf_meta_tags %>
+  <title><%= tr.call("Pagar pedido", "Pay order") %> · <%= site %></title>
+  <style>
+    :root { --bg:#F3F5F4; --card:#fff; --ink:#16312B; --muted:#5D706B; --line:#D9E1DE; --brand:#1F6B5C; --brand-soft:#DCEDE8; --warn:#8A520A; --warn-soft:#FBEBD3; --bad:#9B2C2C; --bad-soft:#FBE3E3; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0F1A18; --card:#16231F; --ink:#E4EEEA; --muted:#93A8A2; --line:#2A3B36; --brand:#6CC3AE; --brand-soft:#183A32; --warn:#F6C27A; --warn-soft:#3A2A12; --bad:#F3A6A6; --bad-soft:#3A1A1A; color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    main { max-width: 440px; margin: 0 auto; display: grid; gap: 14px; }
+    header { display:flex; justify-content:space-between; align-items:center; }
+    header b { font-size: 17px; }
+    header span { color: var(--muted); font-size: 13px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:grid; gap:10px; }
+    .total { display:flex; justify-content:space-between; align-items:baseline; font-variant-numeric: tabular-nums; }
+    .total strong { font-size: 26px; }
+    .meta { color:var(--muted); font-size:13.5px; }
+    details summary { cursor:pointer; color:var(--brand); font-weight:600; list-style:none; }
+    details summary::-webkit-details-marker { display:none; }
+    table { width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; font-size:14px; margin-top:8px; }
+    td { padding:4px 0; vertical-align:top; }
+    td:last-child { text-align:right; white-space:nowrap; padding-left:10px; }
+    tr.sep td { border-top:1px solid var(--line); padding-top:8px; }
+    fieldset { border:0; padding:0; margin:0; display:grid; gap:8px; }
+    legend { font-weight:600; margin-bottom:6px; }
+    label.method { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid var(--line); border-radius:11px; padding:12px 14px; cursor:pointer; }
+    label.method small { color:var(--muted); }
+    label.method:has(input:checked) { border-color:var(--brand); background:var(--brand-soft); }
+    label.method input { accent-color: var(--brand); width:18px; height:18px; }
+    button.pay { width:100%; border:0; border-radius:12px; padding:15px; font-size:16.5px; font-weight:700; background:var(--brand); color:var(--card); cursor:pointer; }
+    button.pay[disabled] { opacity:.6; cursor:progress; }
+    button:focus-visible, a:focus-visible, label.method:focus-within { outline:2px solid var(--brand); outline-offset:2px; }
+    .notice { border-radius:11px; padding:12px 14px; font-size:14px; }
+    .notice.bad { background:var(--bad-soft); color:var(--bad); }
+    .notice.warn { background:var(--warn-soft); color:var(--warn); }
+    .notice.ok { background:var(--brand-soft); color:var(--brand); }
+    .big { font-size: 20px; font-weight: 700; }
+    .code { font: 700 28px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+    a.back { display:block; text-align:center; padding:14px; border-radius:12px; border:1.5px solid var(--brand); color:var(--brand); font-weight:700; text-decoration:none; }
+    .secure { text-align:center; color:var(--muted); font-size:12.5px; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <header><b><%= site %></b><span><%= tr.call("Pago seguro", "Secure payment") %></span></header>
+
+  <% case @state %>
+  <% when :not_found %>
+    <div class="card"><p class="big"><%= tr.call("Este enlace no existe", "This link doesn't exist") %></p>
+      <p class="meta"><%= tr.call("Pide un enlace nuevo en el chat de WhatsApp.", "Ask for a new link in the WhatsApp chat.") %></p></div>
+  <% when :expired, :changed %>
+    <div class="card">
+      <p class="big"><%= @state == :expired ? tr.call("Este enlace venció", "This link expired") : tr.call("Tu pedido cambió", "Your order changed") %></p>
+      <p class="meta"><%= tr.call("Vuelve al chat y te enviamos un enlace con el total actualizado.", "Go back to the chat and we'll send you a link with the updated total.") %></p>
+    </div>
+    <% if wa_url %><a class="back" href="<%= wa_url %>"><%= tr.call("Volver a WhatsApp", "Back to WhatsApp") %></a><% end %>
+  <% when :paid %>
+    <div class="card"><p class="big"><%= tr.call("¡Pago recibido!", "Payment received!") %></p>
+      <p class="meta"><%= tr.call("Pedido", "Order") %> #<%= @link.order_id %>. <%= tr.call("Te enviamos la confirmación por WhatsApp.", "We sent the confirmation on WhatsApp.") %></p></div>
+    <% if wa_url %><a class="back" href="<%= wa_url %>"><%= tr.call("Volver a WhatsApp", "Back to WhatsApp") %></a><% end %>
+  <% when :awaiting_cash %>
+    <div class="card"><p class="big"><%= tr.call("Código PagoEfectivo", "PagoEfectivo code") %></p>
+      <p class="code"><%= Ecommerce::Order.find_by(id: @link.order_id)&.pagoefectivo_cip %></p>
+      <p class="meta"><%= tr.call("Págalo en tu banca móvil, agente o bodega. Te avisamos por WhatsApp cuando se confirme.", "Pay it in your banking app, at an agent or a store. We'll message you on WhatsApp once it's confirmed.") %></p></div>
+    <% if wa_url %><a class="back" href="<%= wa_url %>"><%= tr.call("Volver a WhatsApp", "Back to WhatsApp") %></a><% end %>
+  <% else %>
+    <section class="card" aria-label="<%= tr.call('Resumen del pedido', 'Order summary') %>">
+      <div class="total"><span><%= tr.call("Total a pagar", "Total to pay") %></span><strong><%= q.dig(:total, :display) %></strong></div>
+      <p class="meta">
+        <%= q[:item_count] %> <%= tr.call("productos", "items") %>
+        <% if @link.delivery_date %> · <%= Ecommerce::Shopping::DeliveryOptions.call(district: @address&.district, locale: @link.locale, now: @link.created_at).find { |o| o[:date] == @link.delivery_date.iso8601 && o[:window] == @link.delivery_window }&.dig(:label) || @link.delivery_date %><% end %>
+        <% if @address %> · <%= @address.district.to_s.split("-").last.to_s.strip %><% end %>
+        · <%= @link.efact_factura? ? "Factura" : "Boleta" %>
+      </p>
+      <details>
+        <summary><%= tr.call("Ver detalle", "See details") %></summary>
+        <table>
+          <% Array(q[:lines]).each do |l| %>
+            <tr><td><%= l[:quantity] %>× <%= l[:name] %><%= " (#{tr.call('regalo', 'gift')})" if l[:locked] %></td><td><%= l.dig(:line_total, :display) %></td></tr>
+          <% end %>
+          <% Array(q[:combos]).each do |c| %>
+            <tr><td><%= c[:description] %></td><td>−<%= c.dig(:amount, :display) %></td></tr>
+          <% end %>
+          <% if q.dig(:coupon, :applied) && q.dig(:coupon, :amount, :pen_cents).to_i > 0 %>
+            <tr><td><%= tr.call("Cupón", "Coupon") %> <%= q.dig(:coupon, :code) %></td><td>−<%= q.dig(:coupon, :amount, :display) %></td></tr>
+          <% end %>
+          <tr><td><%= tr.call("Envío", "Delivery") %></td><td><%= q.dig(:shipping, :pen_cents).to_i.zero? ? tr.call("GRATIS", "FREE") : q.dig(:shipping, :display) %></td></tr>
+          <tr class="sep"><td><b>Total</b></td><td><b><%= q.dig(:total, :display) %></b></td></tr>
+        </table>
+      </details>
+    </section>
+
+    <form id="pay-form" class="card" novalidate>
+      <fieldset>
+        <legend><%= tr.call("¿Cómo quieres pagar?", "How do you want to pay?") %></legend>
+        <label class="method"><span>Yape</span><small><%= tr.call("celular + código", "phone + code") %></small><input type="radio" name="method" id="method-yape" value="yape" checked></label>
+        <label class="method"><span><%= tr.call("Tarjeta", "Card") %></span><small>Visa · Mastercard · Amex</small><input type="radio" name="method" id="method-card" value="card"></label>
+        <label class="method"><span>PagoEfectivo</span><small><%= tr.call("banca móvil, agente o bodega", "banking app, agent or store") %></small><input type="radio" name="method" id="method-cash" value="cash"></label>
+      </fieldset>
+      <button type="submit" class="pay" id="pay-button"><%= tr.call("Pagar", "Pay") %> <%= q.dig(:total, :display) %></button>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <section id="done" class="card" hidden>
+      <p class="big" id="done-title"></p>
+      <p class="code" id="done-code" hidden></p>
+      <p class="meta" id="done-text"></p>
+    </section>
+    <% if wa_url %><a class="back" id="back-link" href="<%= wa_url %>" hidden><%= tr.call("Volver a WhatsApp", "Back to WhatsApp") %></a><% end %>
+    <p class="secure"><%= tr.call("Válido hasta las", "Valid until") %> <%= @link.expires_at.in_time_zone("Lima").strftime("%H:%M") %> · <%= tr.call("¿Quieres cambiar algo? Responde en el chat.", "Want to change something? Reply in the chat.") %></p>
+
+    <script src="https://3ds.culqi.com"></script>
+    <script src="https://checkout.culqi.com/js/v4"></script>
+    <script>
+    (function () {
+      var T = <%= raw({
+        paying: tr.call("Procesando…", "Processing…"),
+        pay: "#{tr.call('Pagar', 'Pay')} #{q.dig(:total, :display)}",
+        paidTitle: tr.call("¡Pago recibido!", "Payment received!"),
+        paidText: tr.call("Te enviamos la confirmación y tu comprobante por WhatsApp.", "We sent the confirmation and your receipt on WhatsApp."),
+        cashTitle: tr.call("Tu código PagoEfectivo", "Your PagoEfectivo code"),
+        cashText: tr.call("Págalo en tu banca móvil, agente o bodega antes de que venza. Te avisamos por WhatsApp cuando se confirme.", "Pay it in your banking app, at an agent or a store before it expires. We'll message you on WhatsApp once it's confirmed."),
+        failed: tr.call("No se pudo completar el pago. Puedes intentarlo otra vez.", "The payment didn't go through. You can try again."),
+        network: tr.call("Sin conexión. Revisa tu internet e inténtalo de nuevo.", "No connection. Check your internet and try again."),
+        threeDsFailed: tr.call("Tu banco no autorizó el pago.", "Your bank didn't authorize the payment.")
+      }.to_json) %>;
+      var base = <%= raw "/store/pay/#{params[:token]}".to_json %>;
+      var amount = <%= @link.amount_pen_cents.to_i %>;
+      var email = <%= raw @link.user.email.to_s.to_json %>;
+      var publicKey = <%= raw Culqi.public_key.to_s.to_json %>;
+      var csrf = document.querySelector('meta[name="csrf-token"]').content;
+      var form = document.getElementById('pay-form');
+      var button = document.getElementById('pay-button');
+      var notice = document.getElementById('notice');
+      var state = { method: null, token: null, fingerprint: null, threeDs: false };
+
+      function post(path, body) {
+        return fetch(base + path, { method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify(body || {}) }).then(function (r) { return r.json().catch(function () { return { status: 'failed' }; }); });
+      }
+      function busy(on) { button.disabled = on; button.textContent = on ? T.paying : T.pay; }
+      function say(kind, text) { notice.className = 'notice ' + kind; notice.textContent = text; notice.hidden = !text; }
+      function finish(title, text, code) {
+        form.hidden = true;
+        document.getElementById('done').hidden = false;
+        document.getElementById('done-title').textContent = title;
+        document.getElementById('done-text').textContent = text;
+        var c = document.getElementById('done-code');
+        if (code) { c.textContent = code; c.hidden = false; }
+        var back = document.getElementById('back-link');
+        if (back) back.hidden = false;
+      }
+      function handle(res) {
+        busy(false);
+        if (res.status === 'paid') return finish(T.paidTitle, T.paidText);
+        if (res.status === 'pending_cash') return finish(T.cashTitle, T.cashText + (res.cip && res.cip.expires_at ? ' (' + res.cip.expires_at + ')' : ''), res.cip && res.cip.code);
+        if (res.status === 'three_ds_required') {
+          state.threeDs = true; busy(true);
+          Culqi3DS.settings = { charge: { totalAmount: amount, returnUrl: window.location.href }, card: { email: email } };
+          Culqi3DS.initAuthentication(state.token.id);
+          return;
+        }
+        if (res.status === 'quote_changed' || res.status === 'unavailable') { say('warn', res.message); button.hidden = true; var b = document.getElementById('back-link'); if (b) b.hidden = false; return; }
+        say('bad', res.message || T.failed);
+      }
+      function charge(extra) {
+        var body = Object.assign({ method: state.method, token_payload: JSON.stringify(state.token), device_fingerprint: state.fingerprint }, extra || {});
+        return post('/charge', body).then(handle, function () { busy(false); say('bad', T.network); });
+      }
+
+      if (window.jQuery) { window.$ = window.jQuery; }
+      try { Culqi3DS.publicKey = publicKey; } catch (e) {}
+
+      window.culqi = async function () {
+        if (!Culqi.token) { busy(false); if (Culqi.error) say('bad', Culqi.error.user_message || T.failed); return; }
+        Culqi.close();
+        busy(true);
+        state.token = Culqi.token;
+        try { state.fingerprint = await Culqi3DS.generateDevice(); } catch (e) { state.fingerprint = null; }
+        charge();
+      };
+
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { return; } }
+        if (!data || typeof data !== 'object') return;
+        if (data.parameters3DS) { state.threeDs = false; charge({ authentication_3ds: data.parameters3DS }); }
+        else if (data.error && state.threeDs) { state.threeDs = false; busy(false); say('bad', T.threeDsFailed); }
+      }, false);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        say('', '');
+        state.method = (form.querySelector('input[name=method]:checked') || {}).value;
+        busy(true);
+        if (state.method === 'cash') { post('/cash').then(handle, function () { busy(false); say('bad', T.network); }); return; }
+        post('/prepare', { method: state.method }).then(function (res) {
+          if (res.status !== 'ready') return handle(res);
+          Culqi.publicKey = publicKey;
+          var settings = { title: <%= raw site.to_json %>, currency: 'PEN', amount: amount, description: <%= raw "#{tr.call('Pedido', 'Order')} WhatsApp".to_json %> };
+          if (res.culqi_order_id) settings.order = res.culqi_order_id;
+          Culqi.settings(settings);
+          Culqi.options({ lang: 'auto', installments: false,
+            paymentMethods: { tarjeta: state.method === 'card', yape: state.method === 'yape', bancaMovil: false, agente: false, billetera: false, cuotealo: false },
+            appearance: { menuType: 'sliderTop' } });
+          Culqi.open();
+          // The popup has no close callback: leave the button usable so a
+          // customer who closes it can try again.
+          busy(false);
+        }, function () { busy(false); say('bad', T.network); });
+      });
+    })();
+    </script>
+  <% end %>
+</main>
+</body>
+</html>

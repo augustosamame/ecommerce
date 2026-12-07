@@ -22,7 +22,13 @@ class SendRestockReminderWorker
       return
     end
 
-    return if user.expo_push_token.blank?
+    # WhatsApp (opted-in customers of the CRM shopper) and the app push are
+    # independent; the reminder counts as sent when either went out.
+    whatsapp = whatsapp_reminder(reminder)
+    if user.expo_push_token.blank?
+      reminder.update(status: :sent, sent_at: Time.current) if whatsapp
+      return
+    end
 
     locale = locale_for(user)
     title, body = I18n.with_locale(locale) do
@@ -48,6 +54,13 @@ class SendRestockReminderWorker
   end
 
   private
+
+  def whatsapp_reminder(reminder)
+    Ecommerce::Shopping::RestockNotifier.call(reminder)
+  rescue StandardError => e
+    Rails.logger.warn("[RestockReminder] WhatsApp reminder #{reminder.id} failed: #{e.class}: #{e.message}")
+    false
+  end
 
   def order_voided_or_refunded?(order)
     return false unless order

@@ -132,6 +132,12 @@ Ecommerce::Engine.routes.draw do
   post '/calculate_coupon', :to => 'orders#calculate_coupon'
 
   post '/culqi_webhook', :to => 'orders#culqi_webhook'
+
+  # WhatsApp shopper pay page (single-use link sent in the chat)
+  get  '/pay/:token',         to: 'pay_links#show',    as: :pay_link
+  post '/pay/:token/prepare', to: 'pay_links#prepare', as: :prepare_pay_link
+  post '/pay/:token/charge',  to: 'pay_links#charge',  as: :charge_pay_link
+  post '/pay/:token/cash',    to: 'pay_links#cash',    as: :cash_pay_link
   post '/mov_to_mp4_success', :to => 'shopping_videos#mov_to_mp4_success'
   post '/mov_to_mp4_error', :to => 'shopping_videos#mov_to_mp4_error'
   post '/new_mov_in_s3', :to => 'shopping_videos#new_mov_in_s3'

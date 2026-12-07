@@ -14,7 +14,7 @@ module Ecommerce
     enum payment_status: {unpaid: 0, paid: 1, refunded: 2, payment_void: 3 }
     enum status: {active: 0, void: 2 }
     enum efact_type: {boleta: 0, factura: 1 }
-    enum platform: {web: 0, app: 1 }
+    enum platform: {web: 0, app: 1, whatsapp: 2 }
 
     monetize :amount_cents, :shipping_amount_cents, :discount_amount_cents, with_model_currency: :currency
 
@@ -33,6 +33,7 @@ module Ecommerce
     after_commit :generate_discount_calculation, on: :create
     after_commit :revert_unpaid_cancellation_credits, on: :update, if: :saved_change_to_stage?
     after_commit :void_new_flow_einvoice, on: :update, if: :saved_change_to_stage?
+    after_commit :notify_whatsapp_shopper, on: :update, if: :whatsapp?
 
     attr_accessor :product_line_1, :product_line_2, :product_line_3, :product_line_4
 
@@ -47,6 +48,9 @@ module Ecommerce
     end
 
     def create_and_notify_interakt_order_event
+      # WhatsApp shopper orders are confirmed in their own chat (new number);
+      # Interakt would send a second confirmation from the old number.
+      return if whatsapp?
       unless Rails.env == "development"
 
         InteraktSyncWorker.perform_async(self.user.id)
@@ -101,6 +105,21 @@ module Ecommerce
           { type: "order_placed", order_id: self.id }
         )
         SendUnpaidOrderPushWorker.perform_in(6.hours, self.id)
+      end
+    end
+
+    # WhatsApp shopper: tell the CRM about payment and delivery progress
+    # (Ecommerce::Shopping::Events). Shipped/delivered come from backoffice
+    # stage changes.
+    def notify_whatsapp_shopper
+      if saved_change_to_payment_status? && paid?
+        Ecommerce::PayLink.where(order_id: id).where.not(status: :paid).update_all(status: Ecommerce::PayLink.statuses[:paid], paid_at: Time.current, updated_at: Time.current)
+        cart&.update_columns(status: Ecommerce::Cart.statuses[:closed]) if cart&.active?
+        Ecommerce::Shopping::Events.emit("order.paid", order: self)
+      end
+      if saved_change_to_stage?
+        Ecommerce::Shopping::Events.emit("order.shipped", order: self) if stage_shipped?
+        Ecommerce::Shopping::Events.emit("order.delivered", order: self) if stage_delivered?
       end
     end
 
