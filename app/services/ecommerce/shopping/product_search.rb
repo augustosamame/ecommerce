@@ -38,7 +38,6 @@ module Ecommerce
           else
             scope.order(Arel.sql("home_featured DESC, product_order ASC NULLS LAST")).limit(60).to_a
           end
-        candidates = fallback_by_words(scope) if candidates.empty? && @query.present?
 
         candidates = candidates.uniq(&:id).select { |p| within_price?(p) }
         candidates = candidates.select { |p| promo?(p) } if @deals_only
@@ -66,15 +65,6 @@ module Ecommerce
         tags = Ecommerce::Category::Translation.where(ecommerce_category_id: names, locale: Ecommerce.backoffice_default_locale).pluck(:name)
         return scope if tags.empty?
         Globalize.with_locale(Ecommerce.backoffice_default_locale) { scope.tagged_with(tags, any: true, on: :categories) }
-      end
-
-      # pg_search with every word required finds nothing for "red wine for
-      # dinner"; retry word by word and keep products that match any word.
-      def fallback_by_words(scope)
-        words = @query.split(/\s+/).select { |w| w.length >= 3 }.first(5)
-        Globalize.with_locale(@locale) do
-          words.flat_map { |w| scope.search_by_name(w).limit(20).to_a }
-        end
       end
 
       def within_price?(product)

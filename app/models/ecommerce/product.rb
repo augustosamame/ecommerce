@@ -37,7 +37,47 @@ module Ecommerce
     friendly_id :permalink_candidates, use: :slugged, slug_column: :permalink
 
     include PgSearch::Model
-    pg_search_scope :search_by_name, associated_against: { translations: :name }, using: {tsearch: {prefix: true, any_word: true}}
+    # Catalog search used by the website, the store page, the app API and the
+    # WhatsApp bot. Matches each meaningful word of the query (filler words
+    # like "de", "para", "the" are dropped) at the start of a word in the
+    # product's Spanish or English name, ignoring accents. Products matching
+    # every word come first; if none does, products matching most of the
+    # words (at least 2 of 3+, or 1 of 2) are returned, best match first.
+    # (The old pg_search scope accepted any single word, so "chocolate belga
+    # de leche" returned detergents through "de".)
+    SEARCH_STOPWORDS = %w[
+      de del la las el los lo y e o u a al en un una unos unas con para por que
+      the of for and or with an in on to some any my me i you do have
+      quiero busco necesito tienen tienes hay algo please
+    ].to_set.freeze
+
+    def self.search_terms(query)
+      fold = ->(s) { s.to_s.downcase.tr("áàäâéèëêíìïîóòöôúùüûñç", "aaaaeeeeiiiiooooouuuunc") }
+      fold.(query).scan(/[[:alnum:]]+/)
+        .reject { |w| SEARCH_STOPWORDS.include?(w) || (w.length < 2 && w !~ /\d/) }
+        .map { |w| w.length > 4 ? w.sub(/e?s\z/, "") : w } # plurals: "vinos" finds "vino"
+        .uniq.first(6)
+    end
+
+    def self.search_by_name(query)
+      terms = search_terms(query)
+      return none if terms.empty?
+      all_words = name_match(terms, terms.size)
+      return all_words if terms.size == 1 || all_words.exists?
+      name_match(terms, terms.size >= 3 ? (terms.size / 2.0).ceil : 1)
+    end
+
+    def self.name_match(terms, needed)
+      conn = connection
+      folded = "translate(lower(t.name), 'áàäâéèëêíìïîóòöôúùüûñç', 'aaaaeeeeiiiiooooouuuunc')"
+      # Short words ("sal", "25") must be whole words; longer ones match as a prefix.
+      score = terms.map { |w| "(bool_or(#{folded} ~ #{conn.quote(w.length <= 3 ? "\\m#{w}\\M" : "\\m#{w}")}))::int" }.join(" + ")
+      matches = "SELECT t.ecommerce_product_id AS product_id, #{score} AS score, MIN(length(t.name)) AS name_length " \
+                "FROM ecommerce_product_translations t GROUP BY t.ecommerce_product_id HAVING #{score} >= #{needed.to_i}"
+      joins("INNER JOIN (#{matches}) name_matches ON name_matches.product_id = ecommerce_products.id")
+        .order(Arel.sql("name_matches.score DESC, name_matches.name_length ASC"))
+    end
+    private_class_method :name_match
 
     scope :in_stock, -> { where("stockable = ? or total_quantity != ?", false, 0) }
     scope :active, -> { where(status: "active") }
