@@ -41,8 +41,10 @@ module Ecommerce
     # WhatsApp bot. Matches each meaningful word of the query (filler words
     # like "de", "para", "the" are dropped) at the start of a word in the
     # product's Spanish or English name, ignoring accents. Products matching
-    # every word come first; if none does, products matching most of the
-    # words (at least 2 of 3+, or 1 of 2) are returned, best match first.
+    # every word come first; if none does and the query has 3+ words,
+    # products matching at least half of them are returned, best match first.
+    # One- and two-word queries need every word ("pasta integral" must not
+    # return toothpaste).
     # (The old pg_search scope accepted any single word, so "chocolate belga
     # de leche" returned detergents through "de".)
     SEARCH_STOPWORDS = %w[
@@ -63,8 +65,8 @@ module Ecommerce
       terms = search_terms(query)
       return none if terms.empty?
       all_words = name_match(terms, terms.size)
-      return all_words if terms.size == 1 || all_words.exists?
-      name_match(terms, terms.size >= 3 ? (terms.size / 2.0).ceil : 1)
+      return all_words if terms.size <= 2 || all_words.exists?
+      name_match(terms, (terms.size / 2.0).ceil)
     end
 
     def self.name_match(terms, needed)
