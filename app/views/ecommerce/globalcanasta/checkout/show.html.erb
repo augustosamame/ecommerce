@@ -739,7 +739,7 @@ $( document ).ready(function() {
     Swal({
       type: 'error',
       title: '<%= t('.order_not_placed') %>',
-      text: "<%= j t('.unexpected_error') %>"
+      text: "<%= j t('.unexpected_error', whatsapp: gc_whatsapp_display) %>"
     });
   }
 

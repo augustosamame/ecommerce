@@ -116,7 +116,14 @@ module Ecommerce
     end
 
     def gc_whatsapp_url
-      "https://wa.me/51989080023"
+      "https://wa.me/#{Ecommerce.whatsapp_number}"
+    end
+
+    # "51987726072" → "987 726 072" (a Peruvian mobile), for showing the number.
+    def gc_whatsapp_display
+      digits = Ecommerce.whatsapp_number.to_s
+      local = digits.delete_prefix("51")
+      local.length == 9 ? local.scan(/.{3}/).join(" ") : "+#{digits}"
     end
 
     # Cart/order amounts are stored in USD. Returns [primary, secondary]

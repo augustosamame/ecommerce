@@ -7,7 +7,7 @@
       <h1><%= t('.send_us_a_message') %></h1>
       <div class="gc-card gc-card__body gc-static__aside">
         <p class="gc-small gc-muted" style="margin:0 0 10px;"><%= gc_t('.whatsapp_hint', 'Faster on WhatsApp — we answer between 9 am and 7 pm.') %></p>
-        <a href="<%= gc_whatsapp_url %>" target="_blank" rel="noopener" class="gc-btn gc-btn--whatsapp"><%= gc_icon :whatsapp, size: 18 %> 989 080 023</a>
+        <a href="<%= gc_whatsapp_url %>" target="_blank" rel="noopener" class="gc-btn gc-btn--whatsapp"><%= gc_icon :whatsapp, size: 18 %> <%= gc_whatsapp_display %></a>
       </div>
     </div>
     <div class="gc-card gc-card__body gc-form gc-static__form">

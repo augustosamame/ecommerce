@@ -109,9 +109,14 @@ module Ecommerce
   mattr_accessor :meta_tags_store_main_description
   mattr_accessor :secondary_menu_visible
 
+  # Digits of the WhatsApp number the storefront's WhatsApp links open
+  # (wa.me). Overridable per host, so each brand can point to its own chat.
+  mattr_accessor :whatsapp_number
+  self.whatsapp_number = "51989080023"
+
   # Must come after every mattr_accessor above: these readers replace the
   # generated ones so the host theme can override them per request.
-  HOST_THEME_SETTINGS = %i[ecommerce_layout ecommerce_devise_layout site_name brand_logo store_brand meta_tags_store_main_description].freeze
+  HOST_THEME_SETTINGS = %i[ecommerce_layout ecommerce_devise_layout site_name brand_logo store_brand meta_tags_store_main_description whatsapp_number].freeze
 
   HOST_THEME_SETTINGS.each do |setting|
     define_singleton_method(setting) do
