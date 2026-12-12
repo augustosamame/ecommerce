@@ -82,6 +82,33 @@ module Ecommerce
         }
       end
 
+      # Customer notices the store used to send through Interakt (web orders
+      # and back-in-stock alerts). With the whatsapp_notices_via_crm Control on,
+      # the CRM sends them from the shopper's WhatsApp number with approved
+      # templates instead. Types: notice.order_placed, notice.order_unpaid,
+      # notice.back_in_stock.
+      def notices_via_crm?
+        enabled? && Ecommerce::Control.get_control_value("whatsapp_notices_via_crm").to_s == "true"
+      end
+
+      def emit_notice(type, user:, order: nil, data: {})
+        phone = user.try(:normalized_phone).to_s
+        return if phone.length < 11 || user.try(:interakt_opted_out)
+
+        payload = {
+          event_id: SecureRandom.uuid,
+          type: type,
+          occurred_at: Time.current.iso8601,
+          crm_ref: nil,
+          customer: { phone: phone, user_id: user.id, first_name: user.try(:first_name), name: user.try(:name) },
+          order: order && order_payload(order).merge(shipping_address: order.friendly_shipping_address),
+          data: data
+        }
+        ShoppingEventWorker.perform_async(payload.to_json)
+      rescue StandardError => e
+        Rails.logger.error("[Shopping] notice #{type} not queued: #{e.class}: #{e.message}")
+      end
+
       def sign(body, secret = ENV["SHOPPING_WEBHOOK_SECRET"])
         OpenSSL::HMAC.hexdigest("SHA256", secret.to_s, body.to_s)
       end

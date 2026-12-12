@@ -88,14 +88,18 @@ module Ecommerce
             order_items: csv_string
           }
         })
-        Interakt.new.send_message({
-          user_id: self.user.id,
-          template: "new_placed_order",
-          language_code: "es",
-          header_values: [],
-          body_values: [self.user.name, self.id, "#{self.currency} #{self.amount.to_s}", self.friendly_shipping_address, "1"],
-          button_values: {"0": ["#{self.id}"]}
-        })
+        if Ecommerce::Shopping::Events.notices_via_crm?
+          Ecommerce::Shopping::Events.emit_notice("notice.order_placed", user: self.user, order: self)
+        else
+          Interakt.new.send_message({
+            user_id: self.user.id,
+            template: "new_placed_order",
+            language_code: "es",
+            header_values: [],
+            body_values: [self.user.name, self.id, "#{self.currency} #{self.amount.to_s}", self.friendly_shipping_address, "1"],
+            button_values: {"0": ["#{self.id}"]}
+          })
+        end
         SendUnpaidToPaidInteraktWorker.perform_in(6.hours, self.id)
 
         SendExpoPushWorker.perform_async(
