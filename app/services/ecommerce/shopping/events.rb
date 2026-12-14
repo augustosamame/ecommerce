@@ -101,12 +101,37 @@ module Ecommerce
           occurred_at: Time.current.iso8601,
           crm_ref: nil,
           customer: { phone: phone, user_id: user.id, first_name: user.try(:first_name), name: user.try(:name) },
-          order: order && order_payload(order).merge(shipping_address: order.friendly_shipping_address),
+          order: order && order_payload(order).merge(shipping_address: order.friendly_shipping_address).merge(notice_lines(order)),
           data: data
         }
         ShoppingEventWorker.perform_async(payload.to_json)
       rescue StandardError => e
         Rails.logger.error("[Shopping] notice #{type} not queued: #{e.class}: #{e.message}")
+      end
+
+      # Name, quantity and line price (in soles) of each active item, plus
+      # delivery and any discount (points, coupon) so the list adds up to the
+      # total, for the order notice.
+      def notice_lines(order)
+        rate = order.exchange_rate.presence&.to_f || Amounts.exchange_rate
+        lines = Globalize.with_locale(:"es-PE") do
+          order.order_items.where(status: "active").includes(:product).map do |item|
+            # Line prices are USD-magnitude like the order's amount_cents,
+            # whatever the currency column says; show them at the order's rate.
+            pen = Amounts.pen_cents(item.price_cents.to_i * item.quantity.to_i / 100.0, rate)
+            name = item.product&.name.presence || Globalize.with_locale(:"en-PE") { item.product&.name }.to_s
+            { name: name, quantity: item.quantity.to_i, total: Amounts.display_pen(pen), pen_cents: pen }
+          end
+        end
+        shipping = Amounts.pen_cents(order.shipping_amount_cents.to_i / 100.0, rate)
+        total = Amounts.pen_cents(order.amount_cents.to_i / 100.0, rate)
+        discount = lines.sum { |l| l[:pen_cents] } + shipping - total
+        { items: lines.map { |l| l.except(:pen_cents) },
+          shipping: (Amounts.display_pen(shipping) if shipping.positive?),
+          discount: (Amounts.display_pen(discount) if discount > 5) }.compact
+      rescue StandardError => e
+        Rails.logger.error("[Shopping] notice items: #{e.class}: #{e.message}")
+        {}
       end
 
       def sign(body, secret = ENV["SHOPPING_WEBHOOK_SECRET"])
