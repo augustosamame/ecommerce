@@ -107,6 +107,7 @@ module Ecommerce
 
       def self.address_payload(a)
         { id: a.id, label: a.friendly_street_select, street: a.street, street2: a.street2, district: a.district,
+          latitude: a.latitude&.to_f, longitude: a.longitude&.to_f,
           last_instructions: last_instructions(a.user_id, a.id) }
       end
 

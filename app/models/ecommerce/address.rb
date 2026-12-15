@@ -19,7 +19,10 @@ module Ecommerce
     after_validation :safe_geocode, if: ->(obj){ obj.street.present? && (obj.street_changed? || obj.street2_changed? || obj.district_changed?) }
 
     def full_street_address
-      return [street, street2, district, (city || "Lima"), (country || "Perú")].compact.join(', ')
+      # Districts outside Lima ("Lambayeque - Chiclayo") must not be geocoded
+      # as if they were in Lima.
+      in_lima = district.to_s.start_with?("Lima", "Callao")
+      return [street, street2, district, (city || ("Lima" if in_lima)), (country || "Perú")].compact.join(', ')
     end
 
     def coordinates

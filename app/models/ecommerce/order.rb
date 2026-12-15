@@ -609,8 +609,13 @@ module Ecommerce
       if order_billing_address.district
         if order_billing_address.district.starts_with?("Lima Metropolitana - ") || order_billing_address.district.starts_with?("Lima Provincia - ")
           return order_billing_address.district.gsub("Lima Metropolitana - ", "").gsub("Lima Provincia - ", "").strip
-        else
+        elsif order_billing_address.city.present?
           return order_billing_address.district.gsub("#{order_billing_address.city} - ", "").strip
+        else
+          # "Lambayeque - Chiclayo" with no city: the district is after the
+          # dash (gsub(" - ") used to glue them into "LambayequeChiclayo",
+          # which has no ubigeo, so the guía had no punto de llegada).
+          return order_billing_address.district.split(" - ", 2).last.strip
         end
       else
         return order_billing_address.district
