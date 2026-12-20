@@ -12,13 +12,18 @@ module Ecommerce
 
       # The store page of the category a search term names ("vino",
       # "detergente", "wine"), so the bot can send the link to see them all:
-      # { id:, name:, url: } or nil. Among several matches, the one with the
-      # most active products wins.
-      def self.category_link(term, locale: I18n.locale)
+      # { id:, name:, url: } or nil. A term no category is named after falls
+      # back to the most common specific category of the products found
+      # (vino → "Alcoholic Drinks"), skipping the cross-cutting ones (origin
+      # houses, offers, bulk, new arrivals).
+      GENERIC_CATEGORY = /\A(house of|productos? |offers|ofertas|bulk|venta por mayor|new|nuev)/i
+
+      def self.category_link(term, cards: [], locale: I18n.locale)
         term = term.to_s.strip
         return nil if term.length < 3
 
         ids = Ecommerce::Category::Translation.where("name ILIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(term)}%").distinct.pluck(:ecommerce_category_id)
+        ids = ids_from_cards(cards) if ids.empty?
         return nil if ids.empty?
 
         best = Ecommerce::Category.where(id: ids).max_by do |category|
@@ -29,6 +34,15 @@ module Ecommerce
 
         name = Globalize.with_locale(locale) { best.name }.presence || Globalize.with_locale(Ecommerce.backoffice_default_locale) { best.name }
         { id: best.id, name: name.to_s.strip, url: "#{ProductPresenter::STORE_URL.call}/store/products?category_id=#{best.id}" }
+      end
+
+      def self.ids_from_cards(cards)
+        counts = Array(cards).flat_map { |card| Array(card[:categories] || card["categories"]) }
+                             .reject { |name| name.to_s.match?(GENERIC_CATEGORY) }.tally
+        top = counts.max_by { |_, n| n }&.first
+        return [] if top.nil?
+
+        Ecommerce::Category::Translation.where(name: top).distinct.pluck(:ecommerce_category_id).first(1)
       end
 
       def initialize(query: nil, category: nil, min_pen: nil, max_pen: nil, limit: 6, user: nil, exclude_ids: [], deals_only: false, locale: I18n.locale)
