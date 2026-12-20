@@ -103,7 +103,7 @@ en-PE:
       payment_stage_refunded: "Refunded"
       payment_stage_void: "Void"
       today_afternoon: "today afternoon (Monday to Friday)"
-      tomorrow_afternoon: "next Business Day (Monday to Friday)"
+      tomorrow_afternoon: "next Business Day (Monday to Friday, 8 am to 6 pm)"
   ecommerce:
     user_mailer:
       send_campaign_email:
@@ -254,7 +254,7 @@ en-PE:
           main_categories: "MAIN CATEGORIES"
         about_us:
           about_us: "About Us - Aniruddha SAC"
-          about_us_p_html: "<p>Born out of frustration from the lack of global products available in Peru at affordable pricing, we are a wholesale importer of products, offering international products at a reasonable price directly to Peruvian customers.</p><p>We carry a reasonable amount of stock of all our consumer products in Peru and deliver products Same-Day or Next-Day depending on the time the order is placed on our platform.</p><p>Our aim is to import high quality international consumer products at comparable price points to those available in the home country of said products. In particular our focus is on products that are currently not available in Peru and/or over priced in the Peruvian market. We also offer locally produced goods on our online platform, at better prices by working directly with the manufacturer, especially products that we think would be highly appealing to our customer base.</p>"
+          about_us_p_html: "<p>Born out of frustration from the lack of global products available in Peru at affordable pricing, we are a wholesale importer of products, offering international products at a reasonable price directly to Peruvian customers.</p><p>We carry a reasonable amount of stock of all our consumer products in Peru and deliver them in Lima the next business day, Monday to Friday, 8 am to 6 pm.</p><p>Our aim is to import high quality international consumer products at comparable price points to those available in the home country of said products. In particular our focus is on products that are currently not available in Peru and/or over priced in the Peruvian market. We also offer locally produced goods on our online platform, at better prices by working directly with the manufacturer, especially products that we think would be highly appealing to our customer base.</p>"
           business_objective: "Business Objective"
           business_objective_p_html: "<p>1.      To disrupt the market by importing selected high demand products and selling them directly to our target consumers (as opposed to using traditional channels), thus keeping our prices at international & locally competitive rates.</p><p>2.      To create a market for products unavailable in the Peruvian arena and provide alternative consumer goods options to those offered locally.</p><p>3.      To provide a robust solution to the inconvenience of bringing certain products as personal items from abroad.</p>"
         contact_us:
@@ -269,7 +269,7 @@ en-PE:
           shipping_rates: "Shipping Rates"
           shipping_rates_p_html: "$4 Flat Shipping </br>$1 Shipping on orders over $30"
           shipping_times: "Shipping Times"
-          shipping_times_p_html: "All Orders will be delivered next business day (Monday to Friday)"
+          shipping_times_p_html: "<b>Lima:</b> next business day, Monday to Friday, 8 am to 6 pm.<br><br><b>Provinces:</b> in 5 days, via Cruz del Sur (the only courier we work with). The cost is calculated from the order weight at checkout. Our driver will contact you when the package reaches the Cruz del Sur agency. If your city is not a Cruz del Sur destination, you can order to the address of a friend or relative in Lima."
         orders:
           payment_error: "Error during payment processing. Please review your order and try again."
       product:
@@ -603,7 +603,8 @@ en-PE:
           hero_slides: "Banners"
           stat_products: "products in stock"
           stat_countries: "countries of origin"
-          stat_dispatch: "Lima dispatch"
+          stat_dispatch: "Lima delivery, Mon–Fri"
+          stat_dispatch_value: "Next day"
           promise_1: "Origin price, no middlemen"
           promise_2: "Next-business-day Lima dispatch"
           promise_3: "Earn points on every order"
@@ -626,7 +627,7 @@ en-PE:
           press_body: "Our plan for the next five years: 15,000 products across every category on the shelf."
         about_us:
           about_us: "About Us - Aniruddha SAC"
-          about_us_p_html: "<p>Born out of frustration from the lack of global products available in Peru at affordable pricing, we are a wholesale importer of products, offering international products at a reasonable price directly to Peruvian customers.</p><p>We carry a reasonable amount of stock of all our consumer products in Peru and deliver products Same-Day or Next-Day depending on the time the order is placed on our platform.</p><p>Our aim is to import high quality international consumer products at comparable price points to those available in the home country of said products. In particular our focus is on products that are currently not available in Peru and/or over priced in the Peruvian market. We also offer locally produced goods on our online platform, at better prices by working directly with the manufacturer, especially products that we think would be highly appealing to our customer base.</p>"
+          about_us_p_html: "<p>Born out of frustration from the lack of global products available in Peru at affordable pricing, we are a wholesale importer of products, offering international products at a reasonable price directly to Peruvian customers.</p><p>We carry a reasonable amount of stock of all our consumer products in Peru and deliver them in Lima the next business day, Monday to Friday, 8 am to 6 pm.</p><p>Our aim is to import high quality international consumer products at comparable price points to those available in the home country of said products. In particular our focus is on products that are currently not available in Peru and/or over priced in the Peruvian market. We also offer locally produced goods on our online platform, at better prices by working directly with the manufacturer, especially products that we think would be highly appealing to our customer base.</p>"
           business_objective: "Business Objective"
           business_objective_p_html: "<p>1.      To disrupt the market by importing selected high demand products and selling them directly to our target consumers (as opposed to using traditional channels), thus keeping our prices at international & locally competitive rates.</p><p>2.      To create a market for products unavailable in the Peruvian arena and provide alternative consumer goods options to those offered locally.</p><p>3.      To provide a robust solution to the inconvenience of bringing certain products as personal items from abroad.</p>"
         wishlist:
@@ -660,7 +661,7 @@ en-PE:
           shipping_rates: "Shipping Rates"
           shipping_rates_p_html: "$4 Flat Shipping </br>$1 Shipping on orders over $30"
           shipping_times: "Shipping Times"
-          shipping_times_p_html: "All Orders will be delivered next business day (Monday to Friday)"
+          shipping_times_p_html: "<b>Lima:</b> next business day, Monday to Friday, 8 am to 6 pm.<br><br><b>Provinces:</b> in 5 days, via Cruz del Sur (the only courier we work with). The cost is calculated from the order weight at checkout. Our driver will contact you when the package reaches the Cruz del Sur agency. If your city is not a Cruz del Sur destination, you can order to the address of a friend or relative in Lima."
         orders:
           payment_error: "Error during payment processing. Please review your order and try again."
       product:

@@ -89,7 +89,7 @@ es-PE:
       payment_stage_refunded: "Pago Devuelto"
       payment_stage_void: "Pago Anulado"
       today_afternoon: "hoy en la tarde (lunes a viernes)"
-      tomorrow_afternoon: "el siguiente día útil (lunes a viernes)"
+      tomorrow_afternoon: "el siguiente día útil (lunes a viernes, de 8 am a 6 pm)"
   ecommerce:
     user_mailer:
       send_campaign_email:
@@ -444,7 +444,7 @@ es-PE:
           main_categories: "CATEGORIAS PRINCIPALES"
         about_us:
           about_us: "Acerca de Nosotros - Aniruddha SAC"
-          about_us_p_html: "<p>Nacemos de la frustración de no poder encontrar en el Perú, ciertos productos extranjeros a precios cómodos.  Somos un importador mayorista de productos de consumo masivo que ofrecemos directamente  al consumidor peruano productos extranjeros a precios razonables.</p><p>Manejamos un buen stock  en el Perú de todos los productos que importamos y hacemos la entrega de los mismos el mismo día o al día siguiente dependiendo de la hora en que se coloque el pedido en nuestra plataforma.</p><p>Nuestro objetivo es importar productos de consumo de alta calidad con un nivel de precios  comparables a los precios de su país de origen.  En especial nos focalizaremos en aquellos productos que no se encuentran fácilmente en Perú y/o  si se encuentran con precios muy elevados.  También ofrecemos en nuestra plataforma virtual, algunos productos nacionales, especialmente aquellos que consideramos que son de interés para nuestros clientes, los que encontraran con precios muy atractivos, ya que trabajamos directamente con productores locales.</p>"
+          about_us_p_html: "<p>Nacemos de la frustración de no poder encontrar en el Perú, ciertos productos extranjeros a precios cómodos.  Somos un importador mayorista de productos de consumo masivo que ofrecemos directamente  al consumidor peruano productos extranjeros a precios razonables.</p><p>Manejamos un buen stock  en el Perú de todos los productos que importamos y los entregamos en Lima al día siguiente útil, de lunes a viernes, de 8 am a 6 pm.</p><p>Nuestro objetivo es importar productos de consumo de alta calidad con un nivel de precios  comparables a los precios de su país de origen.  En especial nos focalizaremos en aquellos productos que no se encuentran fácilmente en Perú y/o  si se encuentran con precios muy elevados.  También ofrecemos en nuestra plataforma virtual, algunos productos nacionales, especialmente aquellos que consideramos que son de interés para nuestros clientes, los que encontraran con precios muy atractivos, ya que trabajamos directamente con productores locales.</p>"
           business_objective: "Objetivo del Negocio"
           business_objective_p_html: "<p>1. Alterar el mercado importando productos seleccionados de alta demanda y venderlos directamente a nuestro público objetivo (en lugar de utilizar los canales tradicionales)</p><p>2. Crear un mercado para aquellos productos que no se encuentran disponibles en el mercado peruano y brindar otra alternativa  para aquellos que si se ofrecen localmente.</p><p>3. Brindar una buena solución al inconveniente que resulta  traer ciertos productos del extranjero, en la valija, como artículos personales.</p>"
         contact_us:
@@ -459,7 +459,7 @@ es-PE:
           shipping_rates: "Tarifas de Envíos"
           shipping_rates_p_html: "Costo de envío: $4 </br>Costo de $1 por pedidos sobre $30"
           shipping_times: "Tiempos de Envíos"
-          shipping_times_p_html: "Los pedidos serán entregados al siguiente día útil (lunes a viernes)"
+          shipping_times_p_html: "<b>Lima:</b> al día siguiente útil, de lunes a viernes, de 8 am a 6 pm.<br><br><b>Provincias:</b> en 5 días, por Cruz del Sur (la única agencia con la que trabajamos). El costo se calcula según el peso del pedido al pagar. Nuestro repartidor te contactará cuando el paquete llegue a la agencia de Cruz del Sur. Si tu ciudad no está entre los destinos de Cruz del Sur, puedes pedir a la dirección de un familiar o amigo en Lima."
     globalcanasta:
       product:
         stock_alert:
@@ -876,7 +876,8 @@ es-PE:
           hero_slides: "Banners"
           stat_products: "productos en stock"
           stat_countries: "países de origen"
-          stat_dispatch: "despacho en Lima"
+          stat_dispatch: "entrega en Lima, lun a vie"
+          stat_dispatch_value: "Día siguiente"
           promise_1: "Precio de origen, sin intermediarios"
           promise_2: "Despacho al siguiente día hábil en Lima"
           promise_3: "Gana puntos en cada pedido"
@@ -899,7 +900,7 @@ es-PE:
           press_body: "Nuestro plan para el próximo quinquenio: 15,000 productos de todas las categorías en la vitrina."
         about_us:
           about_us: "Acerca de Nosotros - Aniruddha SAC"
-          about_us_p_html: "<p>Nacemos de la frustración de no poder encontrar en el Perú, ciertos productos extranjeros a precios cómodos.  Somos un importador mayorista de productos de consumo masivo que ofrecemos directamente  al consumidor peruano productos extranjeros a precios razonables.</p><p>Manejamos un buen stock  en el Perú de todos los productos que importamos y hacemos la entrega de los mismos el mismo día o al día siguiente dependiendo de la hora en que se coloque el pedido en nuestra plataforma.</p><p>Nuestro objetivo es importar productos de consumo de alta calidad con un nivel de precios  comparables a los precios de su país de origen.  En especial nos focalizaremos en aquellos productos que no se encuentran fácilmente en Perú y/o  si se encuentran con precios muy elevados.  También ofrecemos en nuestra plataforma virtual, algunos productos nacionales, especialmente aquellos que consideramos que son de interés para nuestros clientes, los que encontraran con precios muy atractivos, ya que trabajamos directamente con productores locales.</p>"
+          about_us_p_html: "<p>Nacemos de la frustración de no poder encontrar en el Perú, ciertos productos extranjeros a precios cómodos.  Somos un importador mayorista de productos de consumo masivo que ofrecemos directamente  al consumidor peruano productos extranjeros a precios razonables.</p><p>Manejamos un buen stock  en el Perú de todos los productos que importamos y los entregamos en Lima al día siguiente útil, de lunes a viernes, de 8 am a 6 pm.</p><p>Nuestro objetivo es importar productos de consumo de alta calidad con un nivel de precios  comparables a los precios de su país de origen.  En especial nos focalizaremos en aquellos productos que no se encuentran fácilmente en Perú y/o  si se encuentran con precios muy elevados.  También ofrecemos en nuestra plataforma virtual, algunos productos nacionales, especialmente aquellos que consideramos que son de interés para nuestros clientes, los que encontraran con precios muy atractivos, ya que trabajamos directamente con productores locales.</p>"
           business_objective: "Objetivo del Negocio"
           business_objective_p_html: "<p>1. Alterar el mercado importando productos seleccionados de alta demanda y venderlos directamente a nuestro público objetivo (en lugar de utilizar los canales tradicionales)</p><p>2. Crear un mercado para aquellos productos que no se encuentran disponibles en el mercado peruano y brindar otra alternativa  para aquellos que si se ofrecen localmente.</p><p>3. Brindar una buena solución al inconveniente que resulta  traer ciertos productos del extranjero, en la valija, como artículos personales.</p>"
         terms_and_conditions:
@@ -917,7 +918,7 @@ es-PE:
           shipping_rates: "Tarifas de Envíos"
           shipping_rates_p_html: "Costo de envío: $4 </br>Costo de $1 por pedidos sobre $30"
           shipping_times: "Tiempos de Envíos"
-          shipping_times_p_html: "Los pedidos serán entregados al siguiente día útil (lunes a viernes)"
+          shipping_times_p_html: "<b>Lima:</b> al día siguiente útil, de lunes a viernes, de 8 am a 6 pm.<br><br><b>Provincias:</b> en 5 días, por Cruz del Sur (la única agencia con la que trabajamos). El costo se calcula según el peso del pedido al pagar. Nuestro repartidor te contactará cuando el paquete llegue a la agencia de Cruz del Sur. Si tu ciudad no está entre los destinos de Cruz del Sur, puedes pedir a la dirección de un familiar o amigo en Lima."
       addresses:
         index:
           title: "Mis direcciones"
