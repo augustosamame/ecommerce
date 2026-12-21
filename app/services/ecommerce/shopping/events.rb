@@ -86,7 +86,7 @@ module Ecommerce
       # and back-in-stock alerts). With the whatsapp_notices_via_crm Control on,
       # the CRM sends them from the shopper's WhatsApp number with approved
       # templates instead. Types: notice.order_placed, notice.order_unpaid,
-      # notice.back_in_stock.
+      # notice.back_in_stock, notice.abandoned_cart.
       def notices_via_crm?
         enabled? && Ecommerce::Control.get_control_value("whatsapp_notices_via_crm").to_s == "true"
       end

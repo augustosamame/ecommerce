@@ -95,6 +95,7 @@ module Ecommerce
             coupon = Ecommerce::Coupon.one_time_coupon(cart.user.id)
             SendAbandonedCartEmailWorker.perform_async(cart.id, coupon.id)
             SendAbandonedCartPushWorker.perform_async(cart.id, coupon.id)
+            SendAbandonedCartWhatsappWorker.perform_async(cart.id, coupon.id) if Ecommerce::Shopping::Events.notices_via_crm?
           end
         end
       end
