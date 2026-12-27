@@ -53,31 +53,62 @@ module Ecommerce
       quiero busco necesito tienen tienes hay algo please
     ].to_set.freeze
 
+    def self.fold_text(text) = text.to_s.downcase.tr("áàäâéèëêíìïîóòöôúùüûñç", "aaaaeeeeiiiiooooouuuunc")
+    private_class_method :fold_text
+
     def self.search_terms(query)
-      fold = ->(s) { s.to_s.downcase.tr("áàäâéèëêíìïîóòöôúùüûñç", "aaaaeeeeiiiiooooouuuunc") }
-      fold.(query).scan(/[[:alnum:]]+/)
+      fold_text(query).scan(/[[:alnum:]]+/)
         .reject { |w| SEARCH_STOPWORDS.include?(w) || (w.length < 2 && w !~ /\d/) }
         .map { |w| w.length > 4 ? w.sub(/e?s\z/, "") : w } # plurals: "vinos" finds "vino"
         .uniq.first(6)
     end
 
-    def self.search_by_name(query)
+    # partial: true is for search boxes, where the customer may stop typing
+    # mid-word: short words match as a prefix too ("yog" finds "Yogurt"), with
+    # whole-word matches first. The bot sends full words, so for it "sal" is
+    # salt and not salsa or salmon.
+    def self.search_by_name(query, partial: false)
       terms = search_terms(query)
+      # "que" on the way to "queso": a lone filler word is a partial word here.
+      terms = fold_text(query).scan(/[[:alnum:]]{2,}/) if partial && terms.empty? && query.to_s.split.size == 1
       return none if terms.empty?
-      all_words = name_match(terms, terms.size)
+
+      patterns = terms.map { |w| partial || w.length > 3 ? "\\m#{w}" : "\\m#{w}\\M" }
+      all_words = name_match(terms, patterns, terms.size)
+      return all_words if all_words.exists?
+
+      # Nothing under the words as written: "bolsitas" also means "bolsas".
+      wider = terms.zip(patterns).map { |w, pattern| [pattern, diminutive_pattern(w)].compact.join("|") }
+      if wider != patterns
+        patterns = wider
+        all_words = name_match(terms, patterns, terms.size)
+      end
       return all_words if terms.size <= 2 || all_words.exists?
-      name_match(terms, (terms.size / 2.0).ceil)
+      name_match(terms, patterns, (terms.size / 2.0).ceil)
     end
 
-    def self.name_match(terms, needed)
+    # The base word of a Spanish diminutive, as a whole word: bolsita → bolsa,
+    # panecito → pan, frasquito → frasco. Nil for any other word.
+    def self.diminutive_pattern(word)
+      stems = [word[/\A(.{3,})it[oa]s?\z/, 1], word[/\A(.{3,}?)e?cit[oa]s?\z/, 1]].compact
+      return if stems.empty?
+      stems = stems.flat_map { |stem| [stem, (stem.sub(/qu\z/, "c") if stem.end_with?("qu"))] }.compact.uniq
+      "\\m(#{stems.join('|')})[aoe]?s?\\M"
+    end
+    private_class_method :diminutive_pattern
+
+    def self.name_match(terms, patterns, needed)
       conn = connection
       folded = "translate(lower(t.name), 'áàäâéèëêíìïîóòöôúùüûñç', 'aaaaeeeeiiiiooooouuuunc')"
-      # Short words ("sal", "25") must be whole words; longer ones match as a prefix.
-      score = terms.map { |w| "(bool_or(#{folded} ~ #{conn.quote(w.length <= 3 ? "\\m#{w}\\M" : "\\m#{w}")}))::int" }.join(" + ")
-      matches = "SELECT t.ecommerce_product_id AS product_id, #{score} AS score, MIN(length(t.name)) AS name_length " \
+      count = ->(list) { list.map { |pattern| "(bool_or(#{folded} ~ #{conn.quote(pattern)}))::int" }.join(" + ") }
+      score = count.(patterns)
+      # Short words found whole ("sal") go before names that only start with them ("salsa").
+      short = terms.select { |w| w.length <= 3 }.map { |w| "\\m#{w}\\M" }
+      whole = short.any? ? count.(short) : "0"
+      matches = "SELECT t.ecommerce_product_id AS product_id, #{score} AS score, #{whole} AS whole_words, MIN(length(t.name)) AS name_length " \
                 "FROM ecommerce_product_translations t GROUP BY t.ecommerce_product_id HAVING #{score} >= #{needed.to_i}"
       joins("INNER JOIN (#{matches}) name_matches ON name_matches.product_id = ecommerce_products.id")
-        .order(Arel.sql("name_matches.score DESC, name_matches.name_length ASC"))
+        .order(Arel.sql("name_matches.score DESC, name_matches.whole_words DESC, name_matches.name_length ASC"))
     end
     private_class_method :name_match
 

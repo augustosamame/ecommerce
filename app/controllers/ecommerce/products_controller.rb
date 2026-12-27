@@ -16,9 +16,9 @@ module Ecommerce
 
       if params[:search]
         if @banana_permission
-          @products = Product.search_by_name(params[:search]).active.then { |scope| listing_filters(scope) }.page(params[:page])
+          @products = Product.active.search_by_name(params[:search], partial: true).then { |scope| listing_filters(scope) }.page(params[:page])
         else
-          @products = Product.search_by_name(params[:search]).active_not_banana.then { |scope| listing_filters(scope) }.page(params[:page])
+          @products = Product.active.search_by_name(params[:search], partial: true).active_not_banana.then { |scope| listing_filters(scope) }.page(params[:page])
         end
 
         #FB Conversions API

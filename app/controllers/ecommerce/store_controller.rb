@@ -18,7 +18,7 @@ module Ecommerce
         @featured_products = Product.includes(:translations).tagged_with(featured_produts_category.name).active.order(:product_order)
       end
       if params[:search]
-        @products = Product.search_by_name(params[:search]).active.page(params[:page])
+        @products = Product.active.search_by_name(params[:search], partial: true).page(params[:page])
         render "ecommerce/#{Ecommerce.ecommerce_layout}/product/index" and return
       end
       @home_brands = Brand.where(featured: true)
