@@ -53,6 +53,11 @@ module Ecommerce
       quiero busco necesito tienen tienes hay algo please
     ].to_set.freeze
 
+    # On offer by itself: a callout or a lower price (combos are apart).
+    def promoted?
+      show_callout || (discounted_price.to_f > 0 && discounted_price.to_f < price.to_f)
+    end
+
     def self.fold_text(text) = text.to_s.downcase.tr("áàäâéèëêíìïîóòöôúùüûñç", "aaaaeeeeiiiiooooouuuunc")
     private_class_method :fold_text
 
